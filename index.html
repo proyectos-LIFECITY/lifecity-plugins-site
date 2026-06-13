@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life City BIM - Plugins de Revit</title>
+<style>
+  :root{
+    --azul:#1F4E78;
+    --azul-claro:#3A7CA5;
+    --gris:#f4f6f8;
+    --texto:#2b2f33;
+    --borde:#e2e6ea;
+    --verde:#2e7d32;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--gris);
+    color:var(--texto);
+  }
+  header{
+    background:linear-gradient(135deg,var(--azul) 0%,var(--azul-claro) 100%);
+    color:#fff;
+    padding:48px 24px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 8px;
+    font-size:28px;
+  }
+  header p{
+    margin:0;
+    font-size:16px;
+    opacity:.95;
+  }
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:32px 16px 64px;
+  }
+  .intro{
+    background:#fff;
+    border:1px solid var(--borde);
+    border-radius:10px;
+    padding:20px 24px;
+    margin-bottom:32px;
+    line-height:1.6;
+  }
+  .intro h2{
+    margin-top:0;
+    color:var(--azul);
+    font-size:20px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px,1fr));
+    gap:20px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--borde);
+    border-radius:10px;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h3{
+    margin:0 0 6px;
+    color:var(--azul);
+    font-size:18px;
+  }
+  .badge{
+    display:inline-block;
+    font-size:12px;
+    font-weight:bold;
+    color:#fff;
+    background:var(--azul-claro);
+    border-radius:12px;
+    padding:2px 10px;
+    margin-bottom:10px;
+    width:fit-content;
+  }
+  .card p{
+    font-size:14px;
+    line-height:1.5;
+    margin:0 0 8px;
+    color:#444;
+  }
+  .beneficio{
+    font-size:13px;
+    background:#eef6ee;
+    border-left:3px solid var(--verde);
+    padding:8px 10px;
+    margin:8px 0 16px;
+    border-radius:4px;
+    color:#2e3d2e;
+  }
+  .meta{
+    font-size:12px;
+    color:#888;
+    margin-bottom:14px;
+  }
+  .btn{
+    margin-top:auto;
+    display:inline-block;
+    text-align:center;
+    background:var(--azul);
+    color:#fff;
+    text-decoration:none;
+    padding:10px 16px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:bold;
+    transition:background .15s;
+  }
+  .btn:hover{
+    background:var(--azul-claro);
+  }
+  .btn.disabled{
+    background:#bbb;
+    pointer-events:none;
+  }
+  footer{
+    text-align:center;
+    font-size:13px;
+    color:#888;
+    padding:24px;
+  }
+  .pasos{
+    background:#fff;
+    border:1px solid var(--borde);
+    border-radius:10px;
+    padding:20px 24px;
+    margin-bottom:32px;
+    line-height:1.6;
+  }
+  .pasos h2{
+    margin-top:0;
+    color:var(--azul);
+    font-size:20px;
+  }
+  .pasos ol{
+    padding-left:20px;
+  }
+  .docs{
+    margin-top:8px;
+    font-size:13px;
+  }
+  .docs a{
+    color:var(--azul);
+  }
+
+  /* ---------- Gate (formulario de acceso) ---------- */
+  #gate-overlay{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(135deg,var(--azul) 0%,var(--azul-claro) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:1000;
+  }
+  .gate-box{
+    background:#fff;
+    border-radius:12px;
+    max-width:420px;
+    width:100%;
+    padding:32px 28px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+  }
+  .gate-box h2{
+    margin:0 0 8px;
+    color:var(--azul);
+    font-size:22px;
+  }
+  .gate-box p.sub{
+    margin:0 0 22px;
+    font-size:14px;
+    color:#555;
+    line-height:1.5;
+  }
+  .gate-box label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:6px;
+    color:var(--texto);
+  }
+  .gate-box input{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--borde);
+    border-radius:6px;
+    font-size:14px;
+    margin-bottom:16px;
+    font-family:inherit;
+  }
+  .gate-box input:focus{
+    outline:none;
+    border-color:var(--azul-claro);
+  }
+  .gate-box button{
+    width:100%;
+    background:var(--azul);
+    color:#fff;
+    border:none;
+    padding:12px 16px;
+    border-radius:6px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .gate-box button:hover{
+    background:var(--azul-claro);
+  }
+  .gate-box button:disabled{
+    background:#bbb;
+    cursor:not-allowed;
+  }
+  .gate-msg{
+    margin-top:12px;
+    font-size:13px;
+    text-align:center;
+  }
+  .gate-msg.error{
+    color:#c62828;
+  }
+  .gate-msg.ok{
+    color:var(--verde);
+  }
+  body.locked{
+    overflow:hidden;
+  }
+  #site-content{
+    display:none;
+  }
+</style>
+</head>
+<body class="locked">
+
+<!-- ============ GATE: formulario de acceso ============ -->
+<div id="gate-overlay">
+  <div class="gate-box">
+    <h2>Acceso a los Plugins de Revit</h2>
+    <p class="sub">Ingresa tu nombre y correo para acceder a la pagina de descargas de Life City BIM Management Hub.</p>
+    <form id="gate-form">
+      <label for="gate-name">Nombre</label>
+      <input type="text" id="gate-name" name="nombre" required placeholder="Tu nombre completo" autocomplete="name">
+
+      <label for="gate-email">Correo electronico</label>
+      <input type="email" id="gate-email" name="correo" required placeholder="tu@correo.com" autocomplete="email">
+
+      <button type="submit" id="gate-submit">Continuar</button>
+      <div class="gate-msg" id="gate-msg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ CONTENIDO ORIGINAL DE LA LANDING ============ -->
+<div id="site-content">
+
+<header>
+  <h1>Plugins de Revit - Life City BIM Management Hub</h1>
+  <p>Descarga e instala las herramientas que automatizan tu modelado y coordinacion MEP</p>
+</header>
+
+<main>
+
+  <div class="intro">
+    <h2>Que son estos plugins</h2>
+    <p>
+      Son herramientas que se instalan dentro de Revit y automatizan tareas que normalmente
+      se hacen a mano: convertir lineas CAD en redes nativas, asignar niveles a etiquetas,
+      generar vistas y cortes, estandarizar codos de tuberia, asignar IDs a parametros, entre otras.
+      Resultado: menos tiempo operando Revit, menos errores y modelos mas estandarizados,
+      para dedicar mas tiempo a coordinar y resolver interferencias.
+    </p>
+  </div>
+
+  <div class="pasos">
+    <h2>Como instalar</h2>
+    <ol>
+      <li>Cierra Revit por completo.</li>
+      <li>Haz clic en "Descargar" en la tarjeta del plugin que necesitas.</li>
+      <li>Ejecuta el archivo .exe descargado y sigue el asistente (Siguiente &gt; Siguiente &gt; Instalar &gt; Finalizar).</li>
+      <li>Si Windows muestra una advertencia de "editor desconocido", selecciona "Mas informacion" &gt; "Ejecutar de todas formas".</li>
+      <li>Abre Revit y revisa la pestana <b>Add-Ins (Complementos)</b>: ahi aparece el panel o comando del plugin instalado.</li>
+    </ol>
+    <div class="docs">
+      Guia detallada paso a paso: <a href="SOP_Instalacion_Usuarios_Plugins_Revit.docx">SOP_Instalacion_Usuarios_Plugins_Revit.docx</a>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1. CAD to Revit Converter -->
+    <div class="card">
+      <span class="badge">Revit 2024 / 2025 / 2026</span>
+      <h3>CAD to Revit Converter</h3>
+      <p>Convierte lineas de un CAD importado en elementos nativos de Revit (Conduit, Pipe, Duct).</p>
+      <div class="beneficio">Beneficio: elimina el redibujo manual de redes desde planos CAD - de horas a minutos.</div>
+      <div class="meta">CADtoRevitConverter_Setup_1.0.0.exe</div>
+      <a class="btn" href="downloads/1-CadToMep/CADtoRevitConverter_Setup_1.0.0.exe" download>Descargar</a>
+    </div>
+
+    <!-- 2. Apply Level To Tag -->
+    <div class="card">
+      <span class="badge">Revit 2024 / 2025 / 2026</span>
+      <h3>Apply Level To Tag</h3>
+      <p>Asigna automaticamente el nivel de referencia correcto a las etiquetas (tags) seleccionadas.</p>
+      <div class="beneficio">Beneficio: evita errores de coordinacion de niveles y reduce correcciones antes de emitir planos.</div>
+      <div class="meta">ApplyLevelToTag_Setup_1.0.0.exe</div>
+      <a class="btn" href="downloads/2-ReferenceLevel/ApplyLevelToTag_Setup_1.0.0.exe" download>Descargar</a>
+    </div>
+
+    <!-- 3. Life City MEP Tools -->
+    <div class="card">
+      <span class="badge">Revit 2024</span>
+      <h3>Life City MEP Tools</h3>
+      <p>Conjunto de herramientas para automatizar tareas repetitivas de modelado y coordinacion MEP.</p>
+      <div class="beneficio">Beneficio: estandariza el modelado MEP entre proyectos y reduce el tiempo en tareas operativas.</div>
+      <div class="meta">LifeCityMEPTools_Setup_2024_1.0.0.exe</div>
+      <a class="btn" href="downloads/3-MEPTools/LifeCityMEPTools_Setup_2024_1.0.0.exe" download>Descargar</a>
+    </div>
+
+    <!-- 4. Callout Tools -->
+    <div class="card">
+      <span class="badge">Revit 2024</span>
+      <h3>Callout Tools (Vistas 3D + Cortes)</h3>
+      <p>Genera automaticamente vistas 3D, cortes longitudinales/transversales y paquetes de detalle desde un callout.</p>
+      <div class="beneficio">Beneficio: acelera la documentacion de planos - de vista por vista a un solo clic.</div>
+      <div class="meta">LifeCityBIM_CalloutTools_Setup_2024_1.0.0.exe</div>
+      <a class="btn" href="downloads/4-CalloutTools/LifeCityBIM_CalloutTools_Setup_2024_1.0.0.exe" download>Descargar</a>
+    </div>
+
+    <!-- 5. Pipe 90 a 45 -->
+    <div class="card">
+      <span class="badge">Revit 2024</span>
+      <h3>Codo 90&deg; a 2x Codo 45&deg;</h3>
+      <p>Convierte el codo de 90 grados seleccionado en dos codos de 45 grados con un tramo intermedio.</p>
+      <div class="beneficio">Beneficio: estandariza redes hidrosanitarias segun buenas practicas, sin reconstruir el tramo a mano.</div>
+      <div class="meta">LifeCity_Pipe45Converter_Setup_2024_1.0.0.exe</div>
+      <a class="btn" href="downloads/5-Pipe45Converter/LifeCity_Pipe45Converter_Setup_2024_1.0.0.exe" download>Descargar</a>
+    </div>
+
+    <!-- 6. Id Element to Parameter -->
+    <div class="card">
+      <span class="badge">Revit 2024</span>
+      <h3>Asignar ElementId a Parametro</h3>
+      <p>Escribe el ElementId de cada elemento seleccionado en un parametro de instancia.</p>
+      <div class="beneficio">Beneficio: facilita QA/QC y la integracion del modelo con Dynamo, n8n y tableros de control de obra.</div>
+      <div class="meta">IdElementToParameter_Setup_2024_1.0.0.exe</div>
+      <a class="btn" href="downloads/6-IdElementToParameter/IdElementToParameter_Setup_2024_1.0.0.exe" download>Descargar</a>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  Life City BIM Management Hub - Cali, Colombia &middot; Soporte: baronajuandavid@gmail.com
+</footer>
+
+</div>
+<!-- ============ FIN CONTENIDO ORIGINAL ============ -->
+
+<script>
+(function(){
+  var SUPABASE_URL = "https://gbrsnqjfzxtrmlzvpoje.supabase.co/rest/v1/leads";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdicnNucWpmenh0cm1senZwb2plIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNjY5MzIsImV4cCI6MjA5NjY0MjkzMn0.d3Yk4bMKbB1VltJojgQiw0_jeRdPvbilC_AsOFoLoiY";
+  var STORAGE_KEY = "lifecity_lead_submitted";
+
+  var overlay = document.getElementById("gate-overlay");
+  var content = document.getElementById("site-content");
+  var form = document.getElementById("gate-form");
+  var submitBtn = document.getElementById("gate-submit");
+  var msg = document.getElementById("gate-msg");
+
+  function unlock(){
+    overlay.style.display = "none";
+    content.style.display = "block";
+    document.body.classList.remove("locked");
+  }
+
+  // Si ya se registro antes en este navegador, no volver a pedir datos
+  try{
+    if (localStorage.getItem(STORAGE_KEY) === "1"){
+      unlock();
+    }
+  }catch(e){}
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    var nombre = document.getElementById("gate-name").value.trim();
+    var correo = document.getElementById("gate-email").value.trim();
+
+    if (!nombre || !correo){
+      msg.textContent = "Por favor completa nombre y correo.";
+      msg.className = "gate-msg error";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Enviando...";
+    msg.textContent = "";
+    msg.className = "gate-msg";
+
+    fetch(SUPABASE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({
+        name: nombre,
+        email: correo
+      })
+    })
+    .then(function(res){
+      if (!res.ok){
+        return res.text().then(function(t){ throw new Error(t || ("HTTP " + res.status)); });
+      }
+      try{ localStorage.setItem(STORAGE_KEY, "1"); }catch(e){}
+      msg.textContent = "Listo, redirigiendo...";
+      msg.className = "gate-msg ok";
+      setTimeout(unlock, 400);
+    })
+    .catch(function(err){
+      console.error("Error guardando lead:", err);
+      msg.textContent = "No se pudo registrar tu informacion. Intenta de nuevo.";
+      msg.className = "gate-msg error";
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Continuar";
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
